@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Naly AI</title>
+</head>
+<body>
+
+    <h1>Naly AI Assistant</h1>
+
+    <input id="question" placeholder="Ask me anything..." />
+    <button onclick="askAI()">Ask AI</button>
+
+    <pre id="answer"></pre>
+
+    <script>
+        async function askAI() {
+            const questionInput = document.getElementById("question");
+            const question = questionInput.value.trim();
+            const answer = document.getElementById("answer");
+
+            if (!question) {
+                answer.textContent = "Please enter a message.";
+                questionInput.focus();
+                return;
+            }
+
+            answer.textContent = "Thinking...";
+            questionInput.value = "";
+
+            try {
+                const response = await fetch("/chat", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ message: question })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) throw new Error(data.error || "Request failed.");
+
+                answer.textContent = data.answer;
+            } catch (error) {
+                answer.textContent = "Error: " + error.message;
+            } finally {
+                questionInput.focus();
+            }
+        }
+
+        document.getElementById("question").addEventListener("keydown", function(event) {
+            if (event.key === "Enter") askAI();
+        });
+    </script>
+
+</body>
+</html>
